@@ -43,6 +43,7 @@ class MainActivity : Activity() {
 
     private lateinit var bond: Bond
     private var tts: TextToSpeech? = null
+    private lateinit var voiceTune: VoiceTune
     private var voiceOn = false
 
     /**
@@ -116,10 +117,15 @@ class MainActivity : Activity() {
         bond = Bond(this)
         bond.onOpen()
         voiceOn = getSharedPreferences("input", MODE_PRIVATE).getBoolean("voice", false)
+        voiceTune = VoiceTune(this)
         tts = TextToSpeech(this) { status ->
             if (status == TextToSpeech.SUCCESS) {
                 try {
                     tts?.language = Locale.SIMPLIFIED_CHINESE
+                    // 挑一个中文音色：记住过的优先，没有就按「女声/本地/高质量」打分
+                    voiceTune.currentVoice(tts)?.let { v ->
+                        tts?.voice = v
+                    }
                 } catch (_: Exception) {
                 }
             }
@@ -200,6 +206,7 @@ class MainActivity : Activity() {
         scrim.setOnClickListener { closeMenu() }
         findViewById<TextView>(R.id.item_close).setOnClickListener { closeMenu() }
         findViewById<TextView>(R.id.item_voice).setOnClickListener { toggleVoice() }
+        findViewById<TextView>(R.id.item_sound).setOnClickListener { soundPanel() }
         findViewById<TextView>(R.id.item_export).setOnClickListener { exportBackup() }
         findViewById<TextView>(R.id.item_voice).text = if (voiceOn) "朗读 · 开" else "朗读"
         findViewById<TextView>(R.id.item_record).setOnClickListener {
@@ -781,9 +788,100 @@ class MainActivity : Activity() {
      * 「关于」：把「她是角色不是真人」「记录只存本机」「素材从哪来」三件事说清楚。
      * 这几句看着像废话，真出事的时候它们就是边界。
      */
+
+    /**
+     * 「声音」面板：换音色、调语速/音调、试听。
+     *
+     * 说明写在面板里：系统 TTS 学不了某个人的嗓子，能记的是「你爱听哪个音色、多快多高」。
+     */
+    private fun soundPanel() {
+        val engine = tts
+        if (engine == null) {
+            Toast.makeText(this, "语音引擎还没准备好", Toast.LENGTH_SHORT).show()
+            return
+        }
+        fun lbl(t: String) = TextView(this).apply {
+            text = t
+            setTextColor(0xFF7A5B4A.toInt())
+            textSize = 14f
+            setPadding(0, dp(10), 0, dp(2))
+        }
+        fun btn(t: String) = Button(this).apply {
+            text = t
+            textSize = 14f
+            backgroundTintList = android.content.res.ColorStateList.valueOf(0xFFF6D9C7.toInt())
+            setTextColor(0xFF7A4A33.toInt())
+            minHeight = dp(40)
+        }
+
+        val voices = voiceTune.chineseVoices(engine)
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), dp(4))
+        }
+        box.addView(lbl(if (voices.isEmpty()) "这台机器没装中文音色（装个「Google 语音服务」或讯飞的 TTS 就有了）" else "点一个试听，选完自动记住。"))
+        val listWrap = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        for (v in voices.take(14)) {
+            val b = btn(if (v.name == voiceTune.currentVoice(engine)?.name) "✓ " + v.name else v.name)
+            b.textSize = 13f
+            b.setOnClickListener {
+                voiceTune.setVoice(v.name)
+                try {
+                    engine.voice = v
+                } catch (_: Exception) {
+                }
+                voiceOn = true
+                speak("今天也辛苦了，慢慢来，我在这儿。")
+                soundPanel()
+            }
+            listWrap.addView(b)
+        }
+        box.addView(ScrollView(this).apply {
+            addView(listWrap)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(200)
+            )
+        })
+
+        box.addView(lbl("语速 " + String.format("%.2f", voiceTune.rateMul)))
+        val rateRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        rateRow.addView(btn("慢一点").apply {
+            setOnClickListener { voiceTune.stepRate(-0.05f); soundPanel() }
+        })
+        rateRow.addView(btn("快一点").apply {
+            setOnClickListener { voiceTune.stepRate(0.05f); soundPanel() }
+        })
+        box.addView(rateRow)
+
+        box.addView(lbl("音调 " + String.format("%+.2f", voiceTune.pitchAdd)))
+        val pitchRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        pitchRow.addView(btn("低一点").apply {
+            setOnClickListener { voiceTune.stepPitch(-0.03f); soundPanel() }
+        })
+        pitchRow.addView(btn("高一点").apply {
+            setOnClickListener { voiceTune.stepPitch(0.03f); soundPanel() }
+        })
+        box.addView(pitchRow)
+
+        val bottom = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        bottom.addView(btn("试听").apply {
+            setOnClickListener { speak("今天也辛苦了，慢慢来，我在这儿。") }
+        })
+        bottom.addView(btn("恢复默认").apply {
+            setOnClickListener { voiceTune.reset(); soundPanel() }
+        })
+        box.addView(bottom)
+
+        AlertDialog.Builder(this)
+            .setTitle("声音")
+            .setView(ScrollView(this).apply { addView(box) })
+            .setNegativeButton("关闭", null)
+            .show()
+    }
+
     private fun showAbout() {
         val msg = SpannableStringBuilder()
-        msg.append("版本 2.9 · 温情陪护 Warm Companion\n\n")
+        msg.append("版本 2.10 · 温情陪护 Warm Companion\n\n")
             .append("· ").append(bond.summary()).append("\n")
             .append("· 暖阳画风人物（按你给的参考图），会呼吸、会眨眼，情绪用光影和腮红表现。\n")
             .append("· 等回复时右上角会飘一朵「她在想」的暖色小云，结果一到就收起。\n")
@@ -1387,9 +1485,10 @@ class MainActivity : Activity() {
     try {
         engine.stop()
         // 腔调也管声音：学到的句子长短／语气词密度决定语速和音调
-        engine.setSpeechRate(tone.speechRate())
-        engine.setPitch(tone.pitch())
-        android.util.Log.d("EvilShao", "tts rate=" + tone.speechRate() + " pitch=" + tone.pitch() + " | " + tone.summary())
+        engine.setSpeechRate(voiceTune.rate(tone.speechRate()))
+        engine.setPitch(voiceTune.pitch(tone.pitch()))
+        android.util.Log.d("EvilShao", "tts rate=" + voiceTune.rate(tone.speechRate()) + " pitch=" + voiceTune.pitch(tone.pitch()) +
+                " (腔调 " + tone.speechRate() + "/" + tone.pitch() + " × 声音 " + voiceTune.rateMul + "/" + String.format("%+.2f", voiceTune.pitchAdd) + ")" + " | " + tone.summary())
         engine.speak(clean, TextToSpeech.QUEUE_FLUSH, null, "r" + System.currentTimeMillis())
     } catch (_: Exception) {
     }

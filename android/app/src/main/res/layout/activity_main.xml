@@ -176,6 +176,11 @@
             android:text="@string/menu_character" />
 
         <TextView
+            android:id="@+id/item_sound"
+            style="@style/MenuRow"
+            android:text="@string/menu_sound" />
+
+        <TextView
             android:id="@+id/item_voice"
             style="@style/MenuRow"
             android:text="@string/menu_voice" />

@@ -1337,3 +1337,19 @@ APK versionName 2.4 / code 16。
   `files/tone.json` = `{"samples":36,"chars":315,"ellipsis":0,"plain":19,"particles":{"呀":3,"呢":2,"啦":2,"哈":2,"嗯":1}}`；
   日志 `tts rate=1.08 pitch=1.0055 | 腔调：平均 8 字 · 爱用「呀」 · …（样本 36）`；
   学习面板里能看到同一行摘要。本地回复确实被改成「……我缓缓，网太烂呀」。
+
+### 第二十五轮：「声音」面板（音色 + 语速 + 音调，能记住）
+
+用户问「发音能不能学习」。老实说：系统 TTS 的音色是装好的，学不了某个人的嗓子；
+能学/能记的是「你爱听哪个音色、多快多高」。所以这一轮做的是这个。
+
+- 新增 `VoiceTune.kt`：存 `tts_voice / tts_rate / tts_pitch`（SharedPreferences `input`），
+  给音色打分（女声 +40、zh-CN +20、本地音色 +10、高质量 +15）挑默认；
+  语速乘算（0.70~1.40 倍）、音调加算（-0.25~+0.35），和 `ToneProfile` 叠着用。
+- 菜单新增「声音」行（`item_sound`），面板里：音色列表（点一下试听并记住）、
+  慢一点/快一点、低一点/高一点、试听、恢复默认。没装中文音色时给一句提示而不是空白。
+- `speak()` 改成 `setSpeechRate(voiceTune.rate(tone.speechRate()))`、
+  `setPitch(voiceTune.pitch(tone.pitch()))`，日志里同时打出两边数值。
+- 模拟器实测（2.10 / code 22）：面板正常打开；这台模拟器没有中文音色，提示语正确显示；
+  点两次「快一点」→ 界面 1.10、`shared_prefs/input.xml` 里 `tts_rate=1.0999999` 落盘；
+  试听不崩（`pidof` 仍在），日志 `tts rate=1.08 …（腔调 1.08/1.0067 × 声音 1.1/+0.00）`。

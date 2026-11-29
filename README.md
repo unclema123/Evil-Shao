@@ -31,6 +31,10 @@ retrieves lines from — online as tone examples, offline as her actual reply.
 - **A thinking bubble, not a spinner.** While a reply is on its way a warm cream
   cloud floats at the top-right with a short line (「让我想想…」…) in a rounded
   face and three bobbing dots; it fades in and out by itself.
+- **Pick the voice, remember the pace.** Menu → 声音 lists every Chinese TTS voice on
+  the device, auditions a line, and remembers the pick plus your favourite speed and
+  pitch. (Cloning a real person's voice is not something an on-device TTS can do —
+  that needs a cloud voice-cloning service.)
 - **Her tone of voice is learned too.** Besides words, she tracks her own cadence —
   sentence length, favourite particles (呀/啦/吧…), how she ends a line (ellipsis,
   plain, no punctuation), reduplication — and uses it three ways: a line in the
@@ -130,6 +134,8 @@ A character is a selection of traits:
   that point at one concrete bright spot instead of empty pep talk.
 - 2.8: replaced the 「……」 placeholder with a floating thought bubble — cream cloud,
   rounded face, three bobbing dots.
+- 2.10: added a 声音 panel — pick a Chinese TTS voice, tune speed/pitch, remembered
+  across launches (the 「腔调」 learning then rides on top of it).
 - 2.9: local learning now covers tone as well as words: sentence length, particles,
   line endings, reduplication — feeding the prompt, the local lines and the TTS
   speed/pitch.
@@ -158,6 +164,9 @@ pig demo and are kept only for history.
 - **一个内置形象 + 11 种性格**：内置「小暖」，性格由你勾（温柔/幽默/向阳/毒舌/
   高冷/粘人/理性/直率/傲娇/元气/阴阳）。其中「向阳」是 2.7 新加的，专给需要被
   往前推一把的日子用。
+- **声音可以挑、可以记**：菜单 →「声音」，列出机器上所有中文音色，点一下试听，
+  选完自动记住；语速、音调也能单独调，下次打开还是这套。
+  （真「克隆某个人的嗓音」系统 TTS 做不到，那要接云端声音复刻。）
 - **腔调也能学**：不光学说了什么，还学怎么说——平均句长、爱用哪个语气词、
   句尾落在省略号/句号/干脆不带、爱不爱叠词。学到之后三处生效：提示词里加一句
   「她的腔调」、本地选出的句子轻轻修一下句尾、朗读的语速和音调跟着变。
@@ -197,7 +206,8 @@ pig demo and are kept only for history.
 暖阳画风，2.6 直接改用那张参考图本身（一模一样），
 加了朗读、陪伴记录和导出备份；2.7 去掉了第二个内置形象，加了「向阳」性格（12 句，
 专挑具体的小亮点说，不灌鸡汤）；2.8 把等回复时的「……」，换成了右上角一朵会跳的暖色小云；2.9 连她的腔调（句长、
-语气词、句尾标点）也进本地学习，学到的节奏直接调朗读的语速和音调。
+语气词、句尾标点）也进本地学习，学到的节奏直接调朗读的语速和音调；2.10 加了「声音」
+面板，音色、语速、音调都能挑，并且记得住。
 学习改成按角色分开的本人模式语料。
 
 ### 旧版
