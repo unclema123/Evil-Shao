@@ -867,6 +867,62 @@ class MainActivity : Activity() {
         })
         box.addView(pitchRow)
 
+        // ── 声音克隆：第三方付费服务，这里只放 Key 和一个校验入口 ──
+        box.addView(lbl("声音克隆 · 收费"))
+        box.addView(lbl(
+            "克隆 = 用第三方付费服务把一个声音复刻出来，按字数/按次计费，钱直接付给厂商；" +
+                "本 App 不收这笔钱，也不带任何免费额度。\n" +
+                "只支持阿里云百炼（DashScope）· CosyVoice 声音复刻；" +
+                "Key 必须是 dashscope.aliyuncs.com 签发的，别家的 Key 调不通。\n" +
+                "Key 只存在这台手机上（shared_prefs），不会随聊天/备份上传。"
+        ))
+        val savedKey = cloneKey()
+        box.addView(lbl(if (savedKey.isBlank()) "当前：未填" else "当前：已保存（…" + savedKey.takeLast(4) + "）"))
+        val keyEdit = EditText(this).apply {
+            hint = "粘贴 DashScope API Key"
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            setText(savedKey)
+            textSize = 13f
+        }
+        box.addView(keyEdit)
+        val keyRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        keyRow.addView(btn("保存 Key").apply {
+            setOnClickListener {
+                saveCloneKey(keyEdit.text.toString())
+                toast(if (cloneKey().isBlank()) "已清空" else "已保存，只存在本机")
+                soundPanel()
+            }
+        })
+        keyRow.addView(btn("测试 Key").apply {
+            setOnClickListener {
+                saveCloneKey(keyEdit.text.toString())
+                testCloneKey(cloneKey())
+            }
+        })
+        keyRow.addView(btn("去申请").apply {
+            setOnClickListener {
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://bailian.console.aliyun.com/")))
+                } catch (_: Exception) {
+                    toast("没有浏览器")
+                }
+            }
+        })
+        box.addView(keyRow)
+        box.addView(btn("开始克隆（还差录音）").apply {
+            setOnClickListener {
+                AlertDialog.Builder(this@MainActivity)
+                    .setTitle("还差一步")
+                    .setMessage(
+                        "克隆要给厂商一段 10~30 秒的干净录音，这一步还没接上。\n\n" +
+                            "现在能做的：填 Key →「测试 Key」，确认能连通。\n" +
+                            "接下来要加的是：选一段录音 → 上传 → 拿到 voice_id → 写回音色列表。"
+                    )
+                    .setPositiveButton("知道了", null)
+                    .show()
+            }
+        })
+
         val bottom = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         bottom.addView(btn("试听").apply {
             setOnClickListener { speak("今天也辛苦了，慢慢来，我在这儿。") }
@@ -883,9 +939,68 @@ class MainActivity : Activity() {
             .show()
     }
 
+
+    // ---------- 声音克隆（第三方付费）----------
+
+    /** Key 只存本机 shared_prefs，不写日志、不进备份、不上传 */
+    private fun cloneKey(): String =
+        getSharedPreferences("input", MODE_PRIVATE).getString("clone_key", "") ?: ""
+
+    private fun saveCloneKey(key: String) {
+        getSharedPreferences("input", MODE_PRIVATE).edit()
+            .putString("clone_key", key.trim()).apply()
+    }
+
+    private fun toast(text: String) {
+        Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
+    }
+
+    /**
+     * 用 DashScope 的 OpenAI 兼容 /models 端点验一次 Key：
+     * 200 = 可用；401/403 = Key 不对；其余把状态码带出来。
+     */
+    private fun testCloneKey(key: String) {
+        if (key.isBlank()) {
+            toast("先填 Key")
+            return
+        }
+        toast("正在验证…")
+        Thread {
+            var ok = false
+            var msg = "网络错误"
+            var conn: java.net.HttpURLConnection? = null
+            try {
+                conn = java.net.URL("https://dashscope.aliyuncs.com/compatible-mode/v1/models")
+                    .openConnection() as java.net.HttpURLConnection
+                conn.connectTimeout = 8000
+                conn.readTimeout = 8000
+                conn.setRequestProperty("Authorization", "Bearer $key")
+                val code = conn.responseCode
+                val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+                val body = stream?.bufferedReader()?.use { it.readText() } ?: ""
+                ok = code in 200..299
+                msg = when {
+                    ok -> "Key 可用（HTTP 200）"
+                    code == 401 || code == 403 -> "Key 无效或被拒（HTTP $code）"
+                    else -> "返回 HTTP $code：" + body.take(70)
+                }
+            } catch (e: Exception) {
+                msg = "连不上：" + (e.message ?: "网络错误")
+            } finally {
+                try {
+                    conn?.disconnect()
+                } catch (_: Exception) {
+                }
+            }
+            android.util.Log.d("EvilShao", "clone key test: " + msg)
+            val text = if (ok) "✓ " + msg else "✗ " + msg
+            ui.post { toast(text) }
+        }.start()
+    }
+
     private fun showAbout() {
         val msg = SpannableStringBuilder()
-        msg.append("版本 2.11 · 温情陪护 Warm Companion\n\n")
+        msg.append("版本 2.12 · 温情陪护 Warm Companion\n\n")
             .append("· ").append(bond.summary()).append("\n")
             .append("· 暖阳画风人物（按你给的参考图），会呼吸、会眨眼，情绪用光影和腮红表现。\n")
             .append("· 她的回复也是一朵悬浮气泡（左上角）；等回复时右上角飘「她在想」的小云。\n")

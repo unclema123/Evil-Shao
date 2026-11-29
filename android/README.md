@@ -1369,3 +1369,20 @@ APK versionName 2.4 / code 16。
   长一点的回复「不知道，张博浩今天过得怎么样，上文没有提到。」落在 `[56,217][455,292]`，
   卡片宽 399px（≈228dp 文本 + 内边距），填充色 `(255,249,235)`、描边 `(240,199,162)`，
   和设计值一致。预览图 `docs/bubble-float.png`。
+
+### 第二十七轮：「声音」面板里加收费声音克隆的 Key 入口
+
+用户要：把克隆选项填进「声音」里、说明清楚是收费的、留个填 API 的地方、标明 Key 必须来自哪家。
+
+- 面板里新增「声音克隆 · 收费」一块，文案写死三件事：
+  1. 克隆是第三方付费服务，按字数/按次计费，钱付给厂商；本 App 不收、也不带免费额度；
+  2. **只支持阿里云百炼（DashScope）· CosyVoice 声音复刻，Key 必须是 dashscope.aliyuncs.com 签发的**，
+     别家的 Key 调不通；
+  3. Key 只存本机 `shared_prefs`（`clone_key`），不进日志/备份/聊天。
+- 控件：Key 输入框（密码遮罩，回显只留后 4 位）、保存 Key、测试 Key、去申请（跳百炼控制台）、
+  「开始克隆」按钮——点了会老实说明还差「一段 10~30 秒录音 → 上传 → 拿 voice_id」这一步。
+- `testCloneKey()`：后台线程请求 `https://dashscope.aliyuncs.com/compatible-mode/v1/models`，
+  带 `Authorization: Bearer <key>`；200 = 可用，401/403 = Key 无效，其它把状态码带出来。
+- 实测（2.12 / code 24，模拟器）：填入 `sk-test1234` → 落盘 `clone_key=sk-test1234`；
+  点「测试 Key」日志 `clone key test: Key 无效或被拒（HTTP 401）`，和 PC 侧 curl 结果一致。
+  说明这条链路是真的通到 DashScope 了，不是假按钮。
