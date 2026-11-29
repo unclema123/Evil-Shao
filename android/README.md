@@ -1318,3 +1318,22 @@ APK versionName 2.4 / code 16。
   截图里气泡主色 `#FFF7E6` 36207px、边框 `#F0C7A2` 1629px、文字 `#A9663C` 519px，
   说明填充/描边/文字都真的画出来了。预览图存 `docs/thinking-bubble.png`。
 - 版号 2.8（versionCode 20）。
+
+### 第二十四轮：腔调也进本地学习
+
+- 新增 `Tone.kt`（`ToneProfile`）：从**她说过的话**里统计腔调，不碰内容——
+  平均句长、语气词分布（呀/啦/呢/吧…）、句尾落点（省略号 / 感叹号 / 问号 /
+  干脆不带）、叠词密度。存 `files/tone.json`，离线。
+- 三处生效：
+  1. `ChatBrain` 的提示词：`style.hint()`（你怎么说）+ `tone.hint()`（她怎么说）
+     拼成一段一起给模型；
+  2. 本地语料：`deliver()` 里对 `Source.LOCAL` 的句子跑 `tone.recast()`——只动句尾，
+     按她习惯换标点、35% 概率补一个她惯用的语气词（例：`……我缓缓，网太烂。`
+     → `……我缓缓，网太烂呀`）；
+  3. 朗读：`setSpeechRate(tone.speechRate())` / `setPitch(tone.pitch())`，
+     短句多→稍快（1.08），长句多→稍慢（0.92），语气词密度→音调微抬。
+- 「学习」面板里加了 `tone.summary()`；`trainAsync()` 每轮重算时一起 `tone.rebuild()`。
+- 模拟器实测（1920×1080@280dpi，2.9 / code 21）：发 5 条后
+  `files/tone.json` = `{"samples":36,"chars":315,"ellipsis":0,"plain":19,"particles":{"呀":3,"呢":2,"啦":2,"哈":2,"嗯":1}}`；
+  日志 `tts rate=1.08 pitch=1.0055 | 腔调：平均 8 字 · 爱用「呀」 · …（样本 36）`；
+  学习面板里能看到同一行摘要。本地回复确实被改成「……我缓缓，网太烂呀」。

@@ -25,6 +25,8 @@ class ChatBrain(
     /** 当前角色和角色仓库：换人之后下一句立刻用新角色 */
     private val chars: CharacterStore,
     private val style: StyleProfile,
+    /** 她自己的腔调：句子长短、语气词、句尾标点 */
+    private val tone: ToneProfile,
     private val chatLog: ChatLog,
     /** 本人模式攒的问答对；没开就是空壳 */
     private val self: SelfCorpus? = null,
@@ -129,7 +131,7 @@ class ChatBrain(
             }
         }
 
-        val styleHint = style.hint()
+        val styleHint = listOf(style.hint(), tone.hint()).filter { it.isNotBlank() }.joinToString("\n")
 
         // ② 事实类且开了联网：查资料（一次模型请求）
         if (fact && llm.searchEnabled && !stale(gen)) {
@@ -404,8 +406,10 @@ class ChatBrain(
      */
     private fun deliver(gen: Int, reply: String, source: Source, ignoreEcho: Boolean = false): Boolean {
         if (stale(gen)) return true
+        // 本地语料先按她自己的腔调修一下句尾，再挂文字表情
+        val base = if (source == Source.LOCAL) tone.recast(reply) else reply
         // 微信/QQ 那种文字表情，短句偶尔挂一个（模型自己带了就不再挂）
-        val text = Emoticons.maybe(reply)
+        val text = Emoticons.maybe(base)
         if (text.isEmpty()) return false
         if (ReplyGuard.isEchoOf(text, recentList())) {
             if (!ignoreEcho) {

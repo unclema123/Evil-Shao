@@ -74,6 +74,7 @@ class MainActivity : Activity() {
     private lateinit var web: WebSearch
     private lateinit var knowledge: Knowledge
     private lateinit var style: StyleProfile
+    private lateinit var tone: ToneProfile
     /** 本人模式：她自己在用，她打的每句话都当语料存下来 */
     private lateinit var selfCorpus: SelfCorpus
     private var selfMode = false
@@ -94,6 +95,7 @@ class MainActivity : Activity() {
         web = WebSearch()
         knowledge = Knowledge(this)
         style = StyleProfile(this)
+        tone = ToneProfile(this)
         style.load()
         quotes = Quotes()
         chars = CharacterStore(this)
@@ -131,6 +133,7 @@ class MainActivity : Activity() {
             quotes = quotes,
             chars = chars,
             style = style,
+            tone = tone,
             chatLog = chatLog,
             self = selfCorpus,
             listener = object : ChatBrain.Listener {
@@ -456,6 +459,7 @@ class MainActivity : Activity() {
 
     private fun afterReply(reply: String) {
         chatLog.append("她", reply)
+        tone.observe(reply)
         say(reply)
         if (voiceOn) speak(reply)
         val mood = MoodClassifier.of(reply)
@@ -479,6 +483,8 @@ class MainActivity : Activity() {
                 learner.train(entries)
                 // 重新统计「你怎么说话」，纠正增量统计的漂移
                 style.rebuild(entries.filter { it.role == "我" }.map { it.message })
+                // 她自己的腔调只看她说过的话
+                tone.rebuild(entries.filter { it.role == "她" }.map { it.message })
 
                 val known = HashSet<String>()
                 known.addAll(quotes.signatures)
@@ -585,7 +591,7 @@ class MainActivity : Activity() {
 
     private fun learnPanelText(): String {
         val sb = StringBuilder(learner.report())
-        sb.append("\n\n── 当前角色 ──\n")
+        sb.append("\n\n").append(tone.summary()).append("\n\n── 当前角色 ──\n")
         val ch = chars.active()
         sb.append(ch.name).append("｜性格：").append(ch.tagline).append("\n")
         sb.append(ch.style.take(120))
@@ -777,10 +783,11 @@ class MainActivity : Activity() {
      */
     private fun showAbout() {
         val msg = SpannableStringBuilder()
-        msg.append("版本 2.8 · 温情陪护 Warm Companion\n\n")
+        msg.append("版本 2.9 · 温情陪护 Warm Companion\n\n")
             .append("· ").append(bond.summary()).append("\n")
             .append("· 暖阳画风人物（按你给的参考图），会呼吸、会眨眼，情绪用光影和腮红表现。\n")
             .append("· 等回复时右上角会飘一朵「她在想」的暖色小云，结果一到就收起。\n")
+            .append("· 她的腔调（句子长短/语气词/句尾标点）也会本地学，学到的语速音调会用在朗读上。\n")
             .append("· 11 种性格挑几个拼成一个角色，其中「向阳」偏正向；内置形象「小暖」。\n")
             .append("· 菜单 →「朗读」用系统语音念回复；「导出备份」把聊天和人物存成 txt。\n")
             .append("· 菜单 →「人物」新建/编辑；「导入语录」选 txt，一行一句并进当前角色。\n")
@@ -1379,6 +1386,10 @@ class MainActivity : Activity() {
     if (clean.isEmpty()) return
     try {
         engine.stop()
+        // 腔调也管声音：学到的句子长短／语气词密度决定语速和音调
+        engine.setSpeechRate(tone.speechRate())
+        engine.setPitch(tone.pitch())
+        android.util.Log.d("EvilShao", "tts rate=" + tone.speechRate() + " pitch=" + tone.pitch() + " | " + tone.summary())
         engine.speak(clean, TextToSpeech.QUEUE_FLUSH, null, "r" + System.currentTimeMillis())
     } catch (_: Exception) {
     }
