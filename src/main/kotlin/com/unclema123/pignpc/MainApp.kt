@@ -115,7 +115,7 @@ class MainApp : Application() {
         }
 
         // 顶部标题
-        val title = Label("邵珠佳").apply {
+        val title = Label("小猪").apply {
             style = "-fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #6d4b57;"
         }
         val subtitle = Label("一只拟人化的小猪　·　拖动旋转　·　滚轮缩放　·　点它一下").apply {
@@ -176,7 +176,7 @@ class MainApp : Application() {
 
         val scene = Scene(root, 1080.0, 760.0)
         stage.scene = scene
-        stage.title = "小猪 · 邵珠佳"
+        stage.title = "小猪 NPC"
         stage.minWidth = 820.0
         stage.minHeight = 600.0
         stage.show()

@@ -25,9 +25,9 @@ retrieves lines from — online as tone examples, offline as her actual reply.
   user supplied (cropped to a 1080×1920 canvas, faded into cream at the bottom).
   She breathes; she blinks when calm; happy / shy / bored / angry / surprised are
   shown with light, blush, desaturation and a small pop instead of redrawn faces.
-- **Two built-in characters.** 「小暖」 and 「邵珠佳」 share the same portrait; switch
-  between them in Menu → 人物. Appearance and personality are separate — the
-  personality still comes from the traits you tick.
+- **One built-in character, 11 traits.** 「小暖」 is the built-in face; her personality
+  comes from whichever traits you tick (温柔/幽默/向阳/毒舌/高冷/粘人/理性/直率/傲娇/元气/阴阳),
+  with 「向阳」 there for days when the reply should push you gently forward.
 - **Read replies aloud.** Menu → 朗读 turns on the system text-to-speech engine
   (works offline, Chinese voice) so every reply is spoken.
 - **Company record.** Days together and an affinity counter (grows with each
@@ -116,9 +116,11 @@ A character is a selection of traits:
 ### Versus the old version
 
 - 2.5: repainted in a warm sunlit style from a reference the user supplied, and
-  added a second built-in character (邵珠佳).
+  added a second built-in character.
 - 2.6: switched the character to that reference portrait itself (exact look),
   added text-to-speech, the company record and backup export.
+- 2.7: dropped the second built-in face, added the 「向阳」 trait — twelve lines
+  that point at one concrete bright spot instead of empty pep talk.
 - Removed: all persona packs derived from a real person's chat logs.
 - Added: multi-character support, a character editor, per-character learned
   lines, English product name.
@@ -141,8 +143,9 @@ pig demo and are kept only for history.
 （SVG），用无头 Chrome 渲染成 `scene_bg.jpg` + `girl_*.webp` 打进 APK，改哪里都
 还是矢量。文字以气泡形式出现，不做成聊天记录窗口。
 
-- **两个内置形象**：「小暖」和「邵珠佳」，共用同一张人物图，在「人物」菜单里
-  直接切换；形象和性格是分开的，性格仍由你勾。
+- **一个内置形象 + 11 种性格**：内置「小暖」，性格由你勾（温柔/幽默/向阳/毒舌/
+  高冷/粘人/理性/直率/傲娇/元气/阴阳）。其中「向阳」是 2.7 新加的，专给需要被
+  往前推一把的日子用。
 - **朗读**：菜单 →「朗读」，用系统自带的中文语音把回复念出来（离线可用）。
 - **陪伴记录**：陪了多少天、好感度多少，只存本机，关于页能看到。
 - **导出备份**：菜单 →「导出备份」，把聊天记录、人物、陪伴记录存成一个 txt。
@@ -174,8 +177,9 @@ pig demo and are kept only for history.
 2.0 起改名 **Warm Companion / 温情陪护**，删掉了之前按真人聊天记录整理的
 全部语录包。2.1 把「人物」拆成可勾选的性格（不再预设身份），2.2 换成 2D 场景，
 2.3 换成矢量插画女生 + 七个表情，2.4 把人物比例调得更像真人，2.5 按参考图重画成
-暖阳画风并加入第二个内置形象「邵珠佳」，2.6 直接改用那张参考图本身（一模一样），
-加了朗读、陪伴记录和导出备份。
+暖阳画风，2.6 直接改用那张参考图本身（一模一样），
+加了朗读、陪伴记录和导出备份；2.7 去掉了第二个内置形象，加了「向阳」性格（12 句，
+专挑具体的小亮点说，不灌鸡汤）。
 学习改成按角色分开的本人模式语料。
 
 ### 旧版

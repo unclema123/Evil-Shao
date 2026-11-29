@@ -141,19 +141,10 @@ class CharacterStore(context: Context) {
         compose(
             id = "default",
             name = "小暖",
-            traitIds = listOf("wenrou", "youmo"),
+            traitIds = listOf("wenrou", "youmo", "xiangyang"),
             extraLines = emptyList(),
             extraStyle = "",
             greeting = "慢点说，我在听。",
-            builtin = true
-        ),
-        compose(
-            id = "shaozhujia",
-            name = "邵珠佳",
-            traitIds = listOf("yuanqi", "wenrou"),
-            extraLines = emptyList(),
-            extraStyle = "",
-            greeting = "嗨，今天过得怎么样呀？",
             builtin = true
         )
     )

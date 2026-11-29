@@ -755,10 +755,10 @@ class MainActivity : Activity() {
      */
     private fun showAbout() {
         val msg = SpannableStringBuilder()
-        msg.append("版本 2.6 · 温情陪护 Warm Companion\n\n")
+        msg.append("版本 2.7 · 温情陪护 Warm Companion\n\n")
             .append("· ").append(bond.summary()).append("\n")
             .append("· 暖阳画风人物（按你给的参考图），会呼吸、会眨眼，情绪用光影和腮红表现。\n")
-            .append("· 10 种性格挑几个拼成一个角色；「小暖」「邵珠佳」两个内置形象可直接切换。\n")
+            .append("· 11 种性格挑几个拼成一个角色，其中「向阳」偏正向；内置形象「小暖」。\n")
             .append("· 菜单 →「朗读」用系统语音念回复；「导出备份」把聊天和人物存成 txt。\n")
             .append("· 菜单 →「人物」新建/编辑；「导入语录」选 txt，一行一句并进当前角色。\n")
             .append("· 可以偶尔用 [呲牙] [捂脸] 这种微信/QQ 文字表情；深夜语气会自动放软。\n")
@@ -766,7 +766,7 @@ class MainActivity : Activity() {
             .append("· 聊天记录只存这台手机（files/chatlog.jsonl），「聊天记录」里能随时清空；")
             .append("除了发给你选的大模型接口，不会上传到别处。\n")
             .append("· 免 Key 通道是公开服务，别在里面发密码、身份证这类东西。\n")
-            .append("· 素材：人物与场景是本仓库里的 SVG 手绘稿（art2d/）渲染而来，来源与许可见 NOTICE。\n")
+            .append("· 素材：人物是你提供的那张参考图，画稿另有矢量版（art2d/），来源与许可见 NOTICE。\n")
         msg.append("· 源码与更新：")
         val linkStart = msg.length
         msg.append("github.com/unclema123/Evil-Shao")

@@ -34,7 +34,7 @@ class QuotesStore {
 
     fun serialize(): String {
         val sb = StringBuilder()
-        sb.appendLine("# 小猪邵珠佳的语录 —— 改了保存，重启程序生效")
+        sb.appendLine("# 小猪 NPC 的语录 —— 改了保存，重启程序生效")
         sb.appendLine("# [SIG] 口头禅（没命中关键词时随机说）")
         sb.appendLine("# [RULE] 关键词,关键词 => 回复;;回复")
         sb.appendLine("# [FALL] 兜底回复（完全没头绪时）")
