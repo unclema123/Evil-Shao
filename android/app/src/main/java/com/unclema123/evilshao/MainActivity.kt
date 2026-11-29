@@ -59,6 +59,7 @@ class MainActivity : Activity() {
 
     private lateinit var scene: SceneView
     private lateinit var bubble: TextView
+    private lateinit var bubbleCard: CappedScroll
     private lateinit var thinking: ThinkingView
     private lateinit var input: EditText
     private lateinit var inputBar: View
@@ -157,6 +158,8 @@ class MainActivity : Activity() {
         scene.setOnClickListener { poke() }
 
         bubble = findViewById(R.id.bubble)
+        bubbleCard = findViewById(R.id.bubbleCard)
+        bubbleCard.maxHeightPx = dp(340)
         thinking = findViewById(R.id.thinking)
         input = findViewById(R.id.input)
         inputBar = findViewById(R.id.inputBar)
@@ -550,7 +553,7 @@ class MainActivity : Activity() {
 
     private fun startThinking() {
         thinkingAt = SystemClock.uptimeMillis()
-        bubble.visibility = View.GONE
+        bubbleCard.visibility = View.GONE
         val words = arrayOf("让我想想…", "嗯……", "我在想", "等我一下下")
         thinking.show(words[kotlin.random.Random.nextInt(words.size)])
         ui.postDelayed({ thinking.hide() }, 25_000L)
@@ -565,12 +568,13 @@ class MainActivity : Activity() {
     private fun say(text: String) {
         stopThinking()
         bubble.text = text
-        bubble.visibility = View.VISIBLE
-        bubble.animate().cancel()
-        bubble.alpha = 0f
-        bubble.scaleX = 0.7f
-        bubble.scaleY = 0.7f
-        bubble.animate()
+        bubbleCard.visibility = View.VISIBLE
+        bubbleCard.scrollTo(0, 0)
+        bubbleCard.animate().cancel()
+        bubbleCard.alpha = 0f
+        bubbleCard.scaleX = 0.86f
+        bubbleCard.scaleY = 0.86f
+        bubbleCard.animate()
             .alpha(1f)
             .scaleX(1f)
             .scaleY(1f)
@@ -584,16 +588,16 @@ class MainActivity : Activity() {
      */
     private fun sayPartial(text: String) {
         if (text.isBlank()) {
-            bubble.visibility = View.GONE
+            bubbleCard.visibility = View.GONE
             return
         }
         stopThinking()
-        bubble.animate().cancel()
-        bubble.alpha = 1f
-        bubble.scaleX = 1f
-        bubble.scaleY = 1f
+        bubbleCard.animate().cancel()
+        bubbleCard.alpha = 1f
+        bubbleCard.scaleX = 1f
+        bubbleCard.scaleY = 1f
         bubble.text = text
-        bubble.visibility = View.VISIBLE
+        bubbleCard.visibility = View.VISIBLE
     }
 
     private fun learnPanelText(): String {
@@ -881,10 +885,10 @@ class MainActivity : Activity() {
 
     private fun showAbout() {
         val msg = SpannableStringBuilder()
-        msg.append("版本 2.10 · 温情陪护 Warm Companion\n\n")
+        msg.append("版本 2.11 · 温情陪护 Warm Companion\n\n")
             .append("· ").append(bond.summary()).append("\n")
             .append("· 暖阳画风人物（按你给的参考图），会呼吸、会眨眼，情绪用光影和腮红表现。\n")
-            .append("· 等回复时右上角会飘一朵「她在想」的暖色小云，结果一到就收起。\n")
+            .append("· 她的回复也是一朵悬浮气泡（左上角）；等回复时右上角飘「她在想」的小云。\n")
             .append("· 她的腔调（句子长短/语气词/句尾标点）也会本地学，学到的语速音调会用在朗读上。\n")
             .append("· 11 种性格挑几个拼成一个角色，其中「向阳」偏正向；内置形象「小暖」。\n")
             .append("· 菜单 →「朗读」用系统语音念回复；「导出备份」把聊天和人物存成 txt。\n")

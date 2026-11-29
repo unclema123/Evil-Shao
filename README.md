@@ -28,6 +28,9 @@ retrieves lines from — online as tone examples, offline as her actual reply.
 - **One built-in character, 11 traits.** 「小暖」 is the built-in face; her personality
   comes from whichever traits you tick (温柔/幽默/向阳/毒舌/高冷/粘人/理性/直率/傲娇/元气/阴阳),
   with 「向阳」 there for days when the reply should push you gently forward.
+- **Replies float too.** Her answer appears in a cream card pinned to the top-left
+  corner (capped at 340dp, scrolls if longer) instead of a bar stacked above the
+  input field.
 - **A thinking bubble, not a spinner.** While a reply is on its way a warm cream
   cloud floats at the top-right with a short line (「让我想想…」…) in a rounded
   face and three bobbing dots; it fades in and out by itself.
@@ -134,6 +137,7 @@ A character is a selection of traits:
   that point at one concrete bright spot instead of empty pep talk.
 - 2.8: replaced the 「……」 placeholder with a floating thought bubble — cream cloud,
   rounded face, three bobbing dots.
+- 2.11: replies moved into a floating card at the top-left, capped height with scroll.
 - 2.10: added a 声音 panel — pick a Chinese TTS voice, tune speed/pitch, remembered
   across launches (the 「腔调」 learning then rides on top of it).
 - 2.9: local learning now covers tone as well as words: sentence length, particles,
@@ -170,6 +174,8 @@ pig demo and are kept only for history.
 - **腔调也能学**：不光学说了什么，还学怎么说——平均句长、爱用哪个语气词、
   句尾落在省略号/句号/干脆不带、爱不爱叠词。学到之后三处生效：提示词里加一句
   「她的腔调」、本地选出的句子轻轻修一下句尾、朗读的语速和音调跟着变。
+- **回复也是悬浮的**：她的回答显示在左上角一朵奶油色卡片里（最高 340dp，
+  再长就在卡片里滚动），不再压在输入框上面那一长条。
 - **思考气泡**：等回复的时候右上角会飘一朵暖色小云，一行圆体小字 + 三个上下跳的点，
   结果一到就自己淡出，不再是干巴巴的「……」。
 - **朗读**：菜单 →「朗读」，用系统自带的中文语音把回复念出来（离线可用）。
@@ -207,7 +213,7 @@ pig demo and are kept only for history.
 加了朗读、陪伴记录和导出备份；2.7 去掉了第二个内置形象，加了「向阳」性格（12 句，
 专挑具体的小亮点说，不灌鸡汤）；2.8 把等回复时的「……」，换成了右上角一朵会跳的暖色小云；2.9 连她的腔调（句长、
 语气词、句尾标点）也进本地学习，学到的节奏直接调朗读的语速和音调；2.10 加了「声音」
-面板，音色、语速、音调都能挑，并且记得住。
+面板，音色、语速、音调都能挑，并且记得住；2.11 回复也改成左上角的悬浮卡片。
 学习改成按角色分开的本人模式语料。
 
 ### 旧版

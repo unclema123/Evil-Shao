@@ -21,23 +21,32 @@
         android:elevation="3dp"
         android:visibility="gone" />
 
-    <!-- 第 2 层：她的气泡，放在下半屏（人像在上面，别糊住脸） -->
-    <TextView
-        android:id="@+id/bubble"
+    <!-- 第 2 层：她的回复，也用悬浮气泡（左上角，避开脸） -->
+    <com.unclema123.evilshao.CappedScroll
+        android:id="@+id/bubbleCard"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginBottom="122dp"
-        android:background="@drawable/bubble_bg"
-        android:elevation="3dp"
-        android:maxWidth="280dp"
-        android:paddingStart="18dp"
+        android:layout_gravity="top|start"
+        android:layout_marginTop="88dp"
+        android:layout_marginStart="16dp"
+        android:background="@drawable/bubble_float"
+        android:clipToPadding="false"
+        android:elevation="4dp"
+        android:paddingStart="16dp"
         android:paddingTop="12dp"
-        android:paddingEnd="18dp"
+        android:paddingEnd="16dp"
         android:paddingBottom="12dp"
-        android:textColor="#463A3E"
-        android:textSize="15sp"
-        android:visibility="gone" />
+        android:scrollbars="none"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/bubble"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxWidth="228dp"
+            android:textColor="#4A3A32"
+            android:textSize="15sp" />
+    </com.unclema123.evilshao.CappedScroll>
 
     <!-- 第 3 层：底部输入 -->
     <LinearLayout

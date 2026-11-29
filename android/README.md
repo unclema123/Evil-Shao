@@ -1353,3 +1353,19 @@ APK versionName 2.4 / code 16。
 - 模拟器实测（2.10 / code 22）：面板正常打开；这台模拟器没有中文音色，提示语正确显示；
   点两次「快一点」→ 界面 1.10、`shared_prefs/input.xml` 里 `tts_rate=1.0999999` 落盘；
   试听不崩（`pidof` 仍在），日志 `tts rate=1.08 …（腔调 1.08/1.0067 × 声音 1.1/+0.00）`。
+
+### 第二十六轮：回复也改成悬浮气泡
+
+- 原来 `bubble` 是 `layout_gravity="bottom|center_horizontal"` 的一长条，压在输入框上面；
+  现在换成左上角的悬浮卡片：`CappedScroll` + `bubble_float`（奶油 #FFF9EC、圆角 22dp、
+  描边 #F0C7A2），`layout_gravity="top|start"`、`marginTop=88dp`、`marginStart=16dp`。
+- 新增 `CappedScroll`：`ScrollView` 外面套一层最大高度（代码里 `maxHeightPx = dp(340)`），
+  回答太长时卡片内滚动，不会把内容顶出屏幕。
+- 位置挑左上角是有原因的：人像的脸在 x≈420~660、y≈340~660，左上角那块是头发/背景，
+  短回复（1~2 行，y 154~310）完全不遮脸；长回复最多压到左脸颊外沿一点。
+- `say()` / `sayPartial()` 的动画目标从 `bubble` 换成 `bubbleCard`（淡入 + 0.86 缩放），
+  `startThinking()` 收的是卡片，`sayPartial("")` 也是收卡片。
+- 模拟器实测（2.11 / code 23）：回复「……你来啦。」落在 `[56,217][194,256]`；
+  长一点的回复「不知道，张博浩今天过得怎么样，上文没有提到。」落在 `[56,217][455,292]`，
+  卡片宽 399px（≈228dp 文本 + 内边距），填充色 `(255,249,235)`、描边 `(240,199,162)`，
+  和设计值一致。预览图 `docs/bubble-float.png`。
