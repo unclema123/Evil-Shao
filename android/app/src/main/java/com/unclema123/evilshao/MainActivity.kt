@@ -10,6 +10,7 @@ import android.graphics.Color
 import android.graphics.Rect
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
@@ -57,6 +58,7 @@ class MainActivity : Activity() {
 
     private lateinit var scene: SceneView
     private lateinit var bubble: TextView
+    private lateinit var thinking: ThinkingView
     private lateinit var input: EditText
     private lateinit var inputBar: View
     private lateinit var titleView: TextView
@@ -146,6 +148,7 @@ class MainActivity : Activity() {
         scene.setOnClickListener { poke() }
 
         bubble = findViewById(R.id.bubble)
+        thinking = findViewById(R.id.thinking)
         input = findViewById(R.id.input)
         inputBar = findViewById(R.id.inputBar)
         noIme = getSharedPreferences("input", MODE_PRIVATE).getBoolean("noIme", false)
@@ -354,7 +357,7 @@ class MainActivity : Activity() {
         style.observe(raw)
         bond.onTalk()
         style.save()
-        say("……")
+        startThinking()
 
         // 发完别急着收键盘：收掉的话下一条又得点一下输入框、输入法还要重新绑一次。
         // 键盘会自己弹回来是因为「收键盘又没放开焦点」，现在干脆一直开着。
@@ -529,7 +532,25 @@ class MainActivity : Activity() {
             .start()
     }
 
+    /** 等回复时头顶那朵云；25 秒还没结果就自己收起来，免得像卡死 */
+    private var thinkingAt = 0L
+
+    private fun startThinking() {
+        thinkingAt = SystemClock.uptimeMillis()
+        bubble.visibility = View.GONE
+        val words = arrayOf("让我想想…", "嗯……", "我在想", "等我一下下")
+        thinking.show(words[kotlin.random.Random.nextInt(words.size)])
+        ui.postDelayed({ thinking.hide() }, 25_000L)
+    }
+
+    /** 本地引擎回得太快（200ms 出头），云还没画出来就没了；统一撑到 900ms 再收 */
+    private fun stopThinking() {
+        val left = 900L - (SystemClock.uptimeMillis() - thinkingAt)
+        if (left > 0L) ui.postDelayed({ thinking.hide() }, left) else thinking.hide()
+    }
+
     private fun say(text: String) {
+        stopThinking()
         bubble.text = text
         bubble.visibility = View.VISIBLE
         bubble.animate().cancel()
@@ -553,6 +574,7 @@ class MainActivity : Activity() {
             bubble.visibility = View.GONE
             return
         }
+        stopThinking()
         bubble.animate().cancel()
         bubble.alpha = 1f
         bubble.scaleX = 1f
@@ -755,9 +777,10 @@ class MainActivity : Activity() {
      */
     private fun showAbout() {
         val msg = SpannableStringBuilder()
-        msg.append("版本 2.7 · 温情陪护 Warm Companion\n\n")
+        msg.append("版本 2.8 · 温情陪护 Warm Companion\n\n")
             .append("· ").append(bond.summary()).append("\n")
             .append("· 暖阳画风人物（按你给的参考图），会呼吸、会眨眼，情绪用光影和腮红表现。\n")
+            .append("· 等回复时右上角会飘一朵「她在想」的暖色小云，结果一到就收起。\n")
             .append("· 11 种性格挑几个拼成一个角色，其中「向阳」偏正向；内置形象「小暖」。\n")
             .append("· 菜单 →「朗读」用系统语音念回复；「导出备份」把聊天和人物存成 txt。\n")
             .append("· 菜单 →「人物」新建/编辑；「导入语录」选 txt，一行一句并进当前角色。\n")

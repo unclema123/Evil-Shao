@@ -28,6 +28,9 @@ retrieves lines from — online as tone examples, offline as her actual reply.
 - **One built-in character, 11 traits.** 「小暖」 is the built-in face; her personality
   comes from whichever traits you tick (温柔/幽默/向阳/毒舌/高冷/粘人/理性/直率/傲娇/元气/阴阳),
   with 「向阳」 there for days when the reply should push you gently forward.
+- **A thinking bubble, not a spinner.** While a reply is on its way a warm cream
+  cloud floats at the top-right with a short line (「让我想想…」…) in a rounded
+  face and three bobbing dots; it fades in and out by itself.
 - **Read replies aloud.** Menu → 朗读 turns on the system text-to-speech engine
   (works offline, Chinese voice) so every reply is spoken.
 - **Company record.** Days together and an affinity counter (grows with each
@@ -121,6 +124,8 @@ A character is a selection of traits:
   added text-to-speech, the company record and backup export.
 - 2.7: dropped the second built-in face, added the 「向阳」 trait — twelve lines
   that point at one concrete bright spot instead of empty pep talk.
+- 2.8: replaced the 「……」 placeholder with a floating thought bubble — cream cloud,
+  rounded face, three bobbing dots.
 - Removed: all persona packs derived from a real person's chat logs.
 - Added: multi-character support, a character editor, per-character learned
   lines, English product name.
@@ -146,6 +151,8 @@ pig demo and are kept only for history.
 - **一个内置形象 + 11 种性格**：内置「小暖」，性格由你勾（温柔/幽默/向阳/毒舌/
   高冷/粘人/理性/直率/傲娇/元气/阴阳）。其中「向阳」是 2.7 新加的，专给需要被
   往前推一把的日子用。
+- **思考气泡**：等回复的时候右上角会飘一朵暖色小云，一行圆体小字 + 三个上下跳的点，
+  结果一到就自己淡出，不再是干巴巴的「……」。
 - **朗读**：菜单 →「朗读」，用系统自带的中文语音把回复念出来（离线可用）。
 - **陪伴记录**：陪了多少天、好感度多少，只存本机，关于页能看到。
 - **导出备份**：菜单 →「导出备份」，把聊天记录、人物、陪伴记录存成一个 txt。
@@ -179,7 +186,7 @@ pig demo and are kept only for history.
 2.3 换成矢量插画女生 + 七个表情，2.4 把人物比例调得更像真人，2.5 按参考图重画成
 暖阳画风，2.6 直接改用那张参考图本身（一模一样），
 加了朗读、陪伴记录和导出备份；2.7 去掉了第二个内置形象，加了「向阳」性格（12 句，
-专挑具体的小亮点说，不灌鸡汤）。
+专挑具体的小亮点说，不灌鸡汤）；2.8 把等回复时的「……」，换成了右上角一朵会跳的暖色小云。
 学习改成按角色分开的本人模式语料。
 
 ### 旧版

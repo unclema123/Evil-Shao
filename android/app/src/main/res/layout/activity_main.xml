@@ -10,6 +10,17 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
+    <!-- 第 1.5 层：「她在想」的悬浮气泡（等回复时出现） -->
+    <com.unclema123.evilshao.ThinkingView
+        android:id="@+id/thinking"
+        android:layout_width="178dp"
+        android:layout_height="112dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="152dp"
+        android:layout_marginEnd="16dp"
+        android:elevation="3dp"
+        android:visibility="gone" />
+
     <!-- 第 2 层：她的气泡，放在下半屏（人像在上面，别糊住脸） -->
     <TextView
         android:id="@+id/bubble"
