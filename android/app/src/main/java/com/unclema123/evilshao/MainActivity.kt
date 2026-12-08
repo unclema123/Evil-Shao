@@ -1,4 +1,4 @@
-﻿package com.unclema123.evilshao
+package com.unclema123.evilshao
 
 import android.app.Activity
 import android.app.AlertDialog
@@ -42,7 +42,8 @@ class MainActivity : Activity() {
     private var pinyinWarnAt = 0L
 
     private lateinit var bond: Bond
-    private var tts: TextToSpeech? = null
+    private lateinit var speech: Speech
+    private val tts: TextToSpeech? get() = speech.tts
     private lateinit var voiceTune: VoiceTune
     private var voiceOn = false
 
@@ -119,16 +120,18 @@ class MainActivity : Activity() {
         bond.onOpen()
         voiceOn = getSharedPreferences("input", MODE_PRIVATE).getBoolean("voice", false)
         voiceTune = VoiceTune(this)
-        tts = TextToSpeech(this) { status ->
-            if (status == TextToSpeech.SUCCESS) {
-                try {
-                    tts?.language = Locale.SIMPLIFIED_CHINESE
-                    // 挑一个中文音色：记住过的优先，没有就按「女声/本地/高质量」打分
-                    voiceTune.currentVoice(tts)?.let { v ->
-                        tts?.voice = v
-                    }
-                } catch (_: Exception) {
-                }
+        speech = Speech(this)
+        speech.onReady = { engine ->
+            // 记住的音色优先，没有就按「女声/本地/高质量」挑一个
+            runCatching { voiceTune.currentVoice(engine)?.let { v -> engine.voice = v } }
+        }
+        speech.onUnavailable = {
+            ui.post {
+                Toast.makeText(
+                    this,
+                    "这台手机没有可用的中文语音引擎，已改用提示音；可在「声音」里切到云端语音",
+                    Toast.LENGTH_LONG
+                ).show()
             }
         }
 
@@ -799,11 +802,7 @@ class MainActivity : Activity() {
      * 说明写在面板里：系统 TTS 学不了某个人的嗓子，能记的是「你爱听哪个音色、多快多高」。
      */
     private fun soundPanel() {
-        val engine = tts
-        if (engine == null) {
-            Toast.makeText(this, "语音引擎还没准备好", Toast.LENGTH_SHORT).show()
-            return
-        }
+        val engine = speech.tts
         fun lbl(t: String) = TextView(this).apply {
             text = t
             setTextColor(0xFF7A5B4A.toInt())
@@ -818,12 +817,63 @@ class MainActivity : Activity() {
             minHeight = dp(40)
         }
 
-        val voices = voiceTune.chineseVoices(engine)
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(8), dp(20), dp(4))
         }
-        box.addView(lbl(if (voices.isEmpty()) "这台机器没装中文音色（装个「Google 语音服务」或讯飞的 TTS 就有了）" else "点一个试听，选完自动记住。"))
+
+        // ── 朗读方式：软件自己出声的三条路 ──
+        box.addView(lbl("朗读方式（先试「系统语音」，不行换「云端语音」）"))
+        val modeRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        listOf(
+            Speech.Mode.SYSTEM to "系统语音",
+            Speech.Mode.CLOUD to "云端语音",
+            Speech.Mode.TONE to "仅提示音"
+        ).forEach { (mode, name) ->
+            modeRow.addView(btn((if (speech.mode == mode) "✓ " else "") + name).apply {
+                textSize = 13f
+                setOnClickListener {
+                    speech.mode = mode
+                    voiceOn = true
+                    getSharedPreferences("input", MODE_PRIVATE).edit().putBoolean("voice", true).apply()
+                    findViewById<TextView>(R.id.item_voice).text = "朗读 · 开"
+                    speak("今天也辛苦了，慢慢来，我在这儿。")
+                    soundPanel()
+                }
+            })
+        }
+        box.addView(modeRow)
+
+        if (speech.mode == Speech.Mode.CLOUD) {
+            box.addView(lbl("云端语音参数（走主接口的地址和 Key，需要支持 /audio/speech）"))
+            val etModel = EditText(this).apply {
+                setText(speech.cloudModel)
+                hint = "模型，例如 tts-1"
+                textSize = 13f
+            }
+            val etVoice = EditText(this).apply {
+                setText(speech.cloudVoice)
+                hint = "音色，例如 alloy"
+                textSize = 13f
+            }
+            box.addView(etModel)
+            box.addView(etVoice)
+            box.addView(btn("保存参数").apply {
+                textSize = 13f
+                setOnClickListener {
+                    speech.cloudModel = etModel.text.toString()
+                    speech.cloudVoice = etVoice.text.toString()
+                    Toast.makeText(this@MainActivity, "已保存", Toast.LENGTH_SHORT).show()
+                }
+            })
+        }
+
+        val voices = if (engine != null) voiceTune.chineseVoices(engine) else emptyList()
+        if (engine == null) {
+            box.addView(lbl("这台手机没有可用的中文语音引擎：可以用「云端语音」，或先用「仅提示音」。"))
+        } else {
+            box.addView(lbl(if (voices.isEmpty()) "这台机器没装中文音色（装个「Google 语音服务」或讯飞的 TTS 就有了）" else "点一个试听，选完自动记住。"))
+        }
         val listWrap = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         for (v in voices.take(14)) {
             val b = btn(if (v.name == voiceTune.currentVoice(engine)?.name) "✓ " + v.name else v.name)
@@ -831,7 +881,7 @@ class MainActivity : Activity() {
             b.setOnClickListener {
                 voiceTune.setVoice(v.name)
                 try {
-                    engine.voice = v
+                    engine?.voice = v
                 } catch (_: Exception) {
                 }
                 voiceOn = true
@@ -1562,11 +1612,10 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         try {
-            tts?.stop()
-            tts?.shutdown()
+            speech.tts?.stop()
+            speech.tts?.shutdown()
         } catch (_: Exception) {
         }
-        tts = null
         super.onDestroy()
         // 作废所有在途请求：Activity 都销毁了，回调再打到界面上就是崩
         if (::brain.isInitialized) brain.shutdown()
@@ -1598,19 +1647,16 @@ class MainActivity : Activity() {
     }
 
     private fun speak(text: String) {
-    val engine = tts ?: return
-    val clean = text.replace(Regex("\\[[^\\]]{1,8}\\]"), "").trim()
-    if (clean.isEmpty()) return
-    try {
-        engine.stop()
-        // 腔调也管声音：学到的句子长短／语气词密度决定语速和音调
-        engine.setSpeechRate(voiceTune.rate(tone.speechRate()))
-        engine.setPitch(voiceTune.pitch(tone.pitch()))
-        android.util.Log.d("EvilShao", "tts rate=" + voiceTune.rate(tone.speechRate()) + " pitch=" + voiceTune.pitch(tone.pitch()) +
-                " (腔调 " + tone.speechRate() + "/" + tone.pitch() + " × 声音 " + voiceTune.rateMul + "/" + String.format("%+.2f", voiceTune.pitchAdd) + ")" + " | " + tone.summary())
-        engine.speak(clean, TextToSpeech.QUEUE_FLUSH, null, "r" + System.currentTimeMillis())
-    } catch (_: Exception) {
-    }
+    if (!::speech.isInitialized) return
+    // 腔调也管声音：学到的句子长短／语气词密度决定语速和音调
+    val rate = voiceTune.rate(tone.speechRate())
+    val pitch = voiceTune.pitch(tone.pitch())
+    android.util.Log.d(
+        "EvilShao",
+        "tts mode=" + speech.mode + " ready=" + speech.ready + " rate=" + rate + " pitch=" + pitch +
+            " (" + tone.speechRate() + "/" + tone.pitch() + ")" + " | " + tone.summary()
+    )
+    speech.speak(text, rate, pitch)
     }
 
     /** 导出：聊天记录 + 人物 + 陪伴记录，存成一个 txt */
