@@ -11,8 +11,8 @@ android {
         applicationId = "com.unclema123.evilshao"
         minSdk = 24
         targetSdk = 35
-        versionCode = 25
-        versionName = "2.13"
+        versionCode = 26
+        versionName = "2.14"
     }
 
     buildTypes {
@@ -36,3 +36,4 @@ android {
 dependencies {
     // 不依赖 AndroidX，界面全部用 framework 原生控件，构建更快、更不容易挂
 }
+

@@ -1,9 +1,12 @@
 package com.unclema123.evilshao
 
 import android.content.Context
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaPlayer
 import android.media.ToneGenerator
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.speech.tts.TextToSpeech
@@ -170,8 +173,78 @@ class Speech(context: Context) {
 
     /** 兜底提示音：短促两声，不吵 */
     fun ding() {
+        // 先放自带的 chime（不依赖任何引擎），失败再退 ToneGenerator
+        if (playChime()) return
         runCatching {
             tone.startTone(ToneGenerator.TONE_PROP_ACK, 120)
         }
+    }
+
+    /** 播放内置提示音，返回是否真的开始播 */
+    fun playChime(): Boolean {
+        val id = app.resources.getIdentifier("chime", "raw", app.packageName)
+        if (id == 0) return false
+        return runCatching {
+            player?.release()
+            val af = app.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            player = MediaPlayer.create(app, id) ?: return false
+            player?.setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+            )
+            player?.setVolume(1f, 1f)
+            player?.setOnCompletionListener { it.release() }
+            player?.start()
+            Log.d("EvilShao", "chime played, vol=" + af.getStreamVolume(AudioManager.STREAM_MUSIC) +
+                "/" + af.getStreamMaxVolume(AudioManager.STREAM_MUSIC))
+            true
+        }.getOrDefault(false)
+    }
+
+    /** 把媒体音量至少抬到 60%，避免“静音导致没声音” */
+    fun ensureAudibleVolume(): Int {
+        val am = app.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        val max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+        val now = am.getStreamVolume(AudioManager.STREAM_MUSIC)
+        val target = maxOf(now, (max * 0.6f).toInt())
+        if (target > now) runCatching { am.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0) }
+        return am.getStreamVolume(AudioManager.STREAM_MUSIC)
+    }
+
+    /** 声音自检：把每层状态拼成一段文字，面板里直接显示 */
+    fun selfTest(): String {
+        val am = app.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        val max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+        val vol = am.getStreamVolume(AudioManager.STREAM_MUSIC)
+        val ringer = am.ringerMode
+        val enginePkg = runCatching { tts?.defaultEngine }.getOrNull() ?: "(无)"
+        val voiceCount = runCatching { tts?.voices?.count { it.locale?.language == "zh" } ?: 0 }.getOrDefault(0)
+        val langOk = runCatching {
+            val r = tts?.setLanguage(Locale.SIMPLIFIED_CHINESE)
+            r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED
+        }.getOrDefault(false)
+        val lines = mutableListOf<String>()
+        lines += "媒体音量：$vol / $max" + if (vol == 0) "（静音！已尝试调高）" else ""
+        lines += "铃声模式：" + when (ringer) {
+            AudioManager.RINGER_MODE_SILENT -> "静音"
+            AudioManager.RINGER_MODE_VIBRATE -> "振动"
+            else -> "正常"
+        }
+        lines += "TTS 引擎：$enginePkg"
+        lines += "TTS 就绪：" + if (ready) "是" else "否"
+        lines += "中文音色数：$voiceCount" + if (voiceCount == 0) "（这层没法用中文）" else ""
+        lines += "中文可设：" + if (langOk) "是" else "否"
+        lines += "当前方式：" + when (mode) {
+            Mode.CLOUD -> "云端（需要接口支持 /audio/speech）"
+            Mode.SYSTEM -> "系统语音"
+            Mode.TONE -> "仅提示音"
+        }
+        lines += "朗读开关：" + if (prefs.getBoolean("voice", false)) "开" else "关（菜单→朗读）"
+        ensureAudibleVolume()
+        val chimeOk = playChime()
+        lines += "提示音播放：" + if (chimeOk) "已播放" else "失败"
+        return lines.joinToString("\n")
     }
 }

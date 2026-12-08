@@ -822,6 +822,18 @@ class MainActivity : Activity() {
             setPadding(dp(20), dp(8), dp(20), dp(4))
         }
 
+        // ── 声音自检：一次把音量、引擎、提示音全测一遍 ──
+        box.addView(btn("声音自检（先点这个）").apply {
+            setOnClickListener {
+                val report = speech.selfTest()
+                android.app.AlertDialog.Builder(this@MainActivity)
+                    .setTitle("声音自检")
+                    .setMessage(report)
+                    .setPositiveButton("知道了", null)
+                    .show()
+            }
+        })
+
         // ── 朗读方式：软件自己出声的三条路 ──
         box.addView(lbl("朗读方式（先试「系统语音」，不行换「云端语音」）"))
         val modeRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -1643,7 +1655,11 @@ class MainActivity : Activity() {
         if (voiceOn) "以后回复会自动念出来（用系统语音，离线可用）" else "已关闭朗读",
         Toast.LENGTH_SHORT
     ).show()
-    if (voiceOn) speak("好，我念给你听。")
+    if (voiceOn) {
+        // 静音/音量太小是最常见的“没声音”，开朗读时顺手把媒体音量抬起来
+        speech.ensureAudibleVolume()
+        speak("好，我念给你听。")
+    }
     }
 
     private fun speak(text: String) {
