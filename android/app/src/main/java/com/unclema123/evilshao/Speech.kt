@@ -57,12 +57,22 @@ class Speech(context: Context) {
         set(value) = prefs.edit().putString("speechMode", value.name).apply()
 
     var cloudModel: String
-        get() = prefs.getString("ttsModel", "tts-1") ?: "tts-1"
+        get() = prefs.getString("ttsModel", "FunAudioLLM/CosyVoice2-0.5B") ?: "FunAudioLLM/CosyVoice2-0.5B"
         set(value) = prefs.edit().putString("ttsModel", value.trim()).apply()
 
     var cloudVoice: String
-        get() = prefs.getString("ttsVoice", "alloy") ?: "alloy"
+        get() = prefs.getString("ttsVoice", "FunAudioLLM/CosyVoice2-0.5B:claire")
+            ?: "FunAudioLLM/CosyVoice2-0.5B:claire"
         set(value) = prefs.edit().putString("ttsVoice", value.trim()).apply()
+
+    /** 云端语音单独一套地址和 Key，不填就复用主接口 */
+    var cloudBase: String
+        get() = prefs.getString("ttsBase", "") ?: ""
+        set(value) = prefs.edit().putString("ttsBase", value.trim()).apply()
+
+    var cloudKey: String
+        get() = prefs.getString("ttsKey", "") ?: ""
+        set(value) = prefs.edit().putString("ttsKey", value.trim()).apply()
 
     init {
         tts = TextToSpeech(app) { status ->
@@ -108,8 +118,8 @@ class Speech(context: Context) {
 
     /** 云端语音合成：成功返回 true，失败返回 false（交给上层兜底） */
     fun speakCloud(text: String): Boolean {
-        val base = llm.baseUrl.trim().trimEnd('/')
-        val key = llm.apiKey.trim()
+        val base = (cloudBase.ifBlank { llm.baseUrl }).trim().trimEnd('/')
+        val key = cloudKey.ifBlank { llm.apiKey }.trim()
         if (base.isEmpty() || key.isEmpty()) return false
         val body = buildString {
             append("{\"model\":\"").append(esc(cloudModel)).append("\",")

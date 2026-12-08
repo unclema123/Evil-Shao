@@ -857,25 +857,40 @@ class MainActivity : Activity() {
         box.addView(modeRow)
 
         if (speech.mode == Speech.Mode.CLOUD) {
-            box.addView(lbl("云端语音参数（走主接口的地址和 Key，需要支持 /audio/speech）"))
+            box.addView(lbl("云端语音参数（留空则复用主接口；以硅基流动为例：https://api.siliconflow.cn/v1）"))
+            val etBase = EditText(this).apply {
+                setText(speech.cloudBase)
+                hint = "接口地址，例如 https://api.siliconflow.cn/v1"
+                textSize = 13f
+            }
+            val etKey = EditText(this).apply {
+                setText(speech.cloudKey)
+                hint = "API Key（留空用主接口的 Key）"
+                textSize = 13f
+            }
             val etModel = EditText(this).apply {
                 setText(speech.cloudModel)
-                hint = "模型，例如 tts-1"
+                hint = "模型，例如 FunAudioLLM/CosyVoice2-0.5B"
                 textSize = 13f
             }
             val etVoice = EditText(this).apply {
                 setText(speech.cloudVoice)
-                hint = "音色，例如 alloy"
+                hint = "音色，例如 FunAudioLLM/CosyVoice2-0.5B:claire"
                 textSize = 13f
             }
+            box.addView(etBase)
+            box.addView(etKey)
             box.addView(etModel)
             box.addView(etVoice)
-            box.addView(btn("保存参数").apply {
+            box.addView(btn("保存并试听").apply {
                 textSize = 13f
                 setOnClickListener {
+                    speech.cloudBase = etBase.text.toString()
+                    speech.cloudKey = etKey.text.toString()
                     speech.cloudModel = etModel.text.toString()
                     speech.cloudVoice = etVoice.text.toString()
-                    Toast.makeText(this@MainActivity, "已保存", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@MainActivity, "已保存，正在合成…", Toast.LENGTH_SHORT).show()
+                    speak("今天也辛苦了，慢慢来，我在这儿。")
                 }
             })
         }
