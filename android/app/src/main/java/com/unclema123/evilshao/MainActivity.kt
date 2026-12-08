@@ -822,6 +822,15 @@ class MainActivity : Activity() {
             setPadding(dp(20), dp(8), dp(20), dp(4))
         }
 
+        // 引擎给的 voice.name 常常就是「ZH」这种，加序号才分得清
+        fun voiceLabel(v: android.speech.tts.Voice, i: Int): String {
+            val n = v.name ?: ""
+            val lang = v.locale?.displayName ?: "中文"
+            val generic = n.isBlank() || n.equals("ZH", true) ||
+                n == v.locale?.toString() || n.length <= 3
+            return if (generic) "中文音色 $i（$lang）" else "$n（$lang）"
+        }
+
         // ── 声音自检：一次把音量、引擎、提示音全测一遍 ──
         box.addView(btn("声音自检（先点这个）").apply {
             setOnClickListener {
@@ -831,6 +840,24 @@ class MainActivity : Activity() {
                     .setMessage(report)
                     .setPositiveButton("知道了", null)
                     .show()
+            }
+        })
+
+        // ── 引擎不在/不对时，直接跳到系统语音设置，省得自己找 ──
+        box.addView(btn("换语音引擎（去系统设置）").apply {
+            setOnClickListener {
+                val jumped = runCatching {
+                    startActivity(Intent("com.android.settings.TTS_SETTINGS"))
+                    true
+                }.getOrDefault(false) || runCatching {
+                    startActivity(Intent("com.android.settings.TTS_SETTINGS_ACTIVITY"))
+                    true
+                }.getOrDefault(false)
+                if (!jumped) {
+                    runCatching {
+                        startActivity(Intent(android.provider.Settings.ACTION_SETTINGS))
+                    }.onFailure { toast("这台机器没有语音设置页") }
+                }
             }
         })
 
@@ -898,16 +925,23 @@ class MainActivity : Activity() {
 
         val voices = if (engine != null) voiceTune.chineseVoices(engine) else emptyList()
         if (engine == null) {
-            box.addView(lbl("这台手机没有可用的中文语音引擎：可以用「云端语音」，或先用「仅提示音」。"))
+            box.addView(lbl("这台手机没有可用的中文语音引擎：可以用「云端语音」，或先用「仅提示音」，或点上面的「换语音引擎」装一个。"))
         } else {
-            box.addView(lbl(if (voices.isEmpty()) "这台机器没装中文音色（装个「Google 语音服务」或讯飞的 TTS 就有了）" else "点一个试听，选完自动记住。"))
+            box.addView(lbl(if (voices.isEmpty()) "引擎连上了，但它没报出中文音色（讯飞/谷歌常这样）——点下面「试听」直接听，能出声就行。" else "点一个试听，选完自动记住。"))
         }
         val listWrap = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        // 讯飞这类引擎的 voice.name 就是「ZH」，全一样，加个序号才好区分
+        val current = voiceTune.currentVoice(engine)
+        fun isCurrent(v: android.speech.tts.Voice): Boolean =
+            v.name == current?.name && v.locale == current?.locale
+        var voiceIndex = 0
         for (v in voices.take(14)) {
-            val b = btn(if (v.name == voiceTune.currentVoice(engine)?.name) "✓ " + v.name else v.name)
+            voiceIndex++
+            val label = voiceLabel(v, voiceIndex)
+            val b = btn(if (isCurrent(v)) "✓ " + label else label)
             b.textSize = 13f
             b.setOnClickListener {
-                voiceTune.setVoice(v.name)
+                voiceTune.setVoice(v.name, v.locale?.toString() ?: "")
                 try {
                     engine?.voice = v
                 } catch (_: Exception) {

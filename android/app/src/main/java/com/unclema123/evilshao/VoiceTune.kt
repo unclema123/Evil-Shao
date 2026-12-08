@@ -20,13 +20,18 @@ class VoiceTune(context: Context) {
 
     var voiceName: String = prefs.getString("tts_voice", "") ?: ""
         private set
+
+    /** 讯飞这类引擎的 name 全是「ZH」，只靠名字分不出音色，得连 locale 一起记 */
+    var voiceLocale: String = prefs.getString("tts_voice_locale", "") ?: ""
+        private set
     var rateMul: Float = prefs.getFloat("tts_rate", 1f)
         private set
     var pitchAdd: Float = prefs.getFloat("tts_pitch", 0f)
         private set
 
-    fun setVoice(name: String) {
+    fun setVoice(name: String, locale: String = "") {
         voiceName = name
+        voiceLocale = locale
         save()
     }
 
@@ -49,6 +54,7 @@ class VoiceTune(context: Context) {
     private fun save() {
         prefs.edit()
             .putString("tts_voice", voiceName)
+            .putString("tts_voice_locale", voiceLocale)
             .putFloat("tts_rate", rateMul)
             .putFloat("tts_pitch", pitchAdd)
             .apply()
@@ -83,7 +89,10 @@ class VoiceTune(context: Context) {
     fun currentVoice(tts: TextToSpeech?): Voice? {
         val list = chineseVoices(tts)
         if (list.isEmpty()) return null
-        return list.firstOrNull { it.name == voiceName } ?: list.first()
+        // 名字一样时（讯飞三个音色都叫 ZH）再比 locale，否则会同时打勾
+        return list.firstOrNull {
+            it.name == voiceName && (voiceLocale.isBlank() || it.locale?.toString() == voiceLocale)
+        } ?: list.first()
     }
 
     fun rate(base: Float): Float = (base * rateMul).coerceIn(0.5f, 2.0f)
