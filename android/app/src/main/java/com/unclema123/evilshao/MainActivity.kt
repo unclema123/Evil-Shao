@@ -848,7 +848,8 @@ class MainActivity : Activity() {
                     speech.mode = mode
                     voiceOn = true
                     getSharedPreferences("input", MODE_PRIVATE).edit().putBoolean("voice", true).apply()
-                    findViewById<TextView>(R.id.item_voice).text = "朗读 · 开"
+                    // 菜单可能是独立窗口，这里可能找不到那个条目，别让它崩
+                    findViewById<TextView>(R.id.item_voice)?.text = "朗读 · 开"
                     speak("今天也辛苦了，慢慢来，我在这儿。")
                     soundPanel()
                 }
